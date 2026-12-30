@@ -26,14 +26,18 @@ const RegisterPage = () => {
       name: registerData.name,
       email: registerData.email,
       password: registerData.password,
-      image: "",
+      photo: "",
+      role: "buyer",
+      phone: "",
+      location: "",
+      status: "active",
       callbackURL: "/",
     });
     if (error) {
       toast.error(error.message);
     }
-    toast.success("Successfully registered.")
-    window.location.href="/";
+    toast.success("Successfully registered.");
+    window.location.href = "/";
   };
 
   return (

@@ -12,6 +12,7 @@ import {
   Separator,
 } from "@heroui/react";
 import { authClient } from "@/lib/auth-client";
+import toast from "react-hot-toast";
 
 const RegisterPage = () => {
   const handleRegister = async (e) => {
@@ -25,9 +26,14 @@ const RegisterPage = () => {
       name: registerData.name,
       email: registerData.email,
       password: registerData.password,
+      image: "",
       callbackURL: "/",
     });
-    console.log(data, error);
+    if (error) {
+      toast.error(error.message);
+    }
+    toast.success("Successfully registered.")
+    window.location.href="/";
   };
 
   return (

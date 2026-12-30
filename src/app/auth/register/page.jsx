@@ -1,0 +1,140 @@
+"use client";
+
+import Link from "next/link";
+import {
+  Button,
+  Card,
+  Form,
+  TextField,
+  Label,
+  Input,
+  FieldError,
+  Separator,
+} from "@heroui/react";
+import { authClient } from "@/lib/auth-client";
+
+const RegisterPage = () => {
+  const handleRegister = async (e) => {
+    e.preventDefault();
+
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const registerData = Object.fromEntries(formData.entries());
+
+    const { data, error } = await authClient.signUp.email({
+      name: registerData.name,
+      email: registerData.email,
+      password: registerData.password,
+      callbackURL: "/",
+    });
+    console.log(data, error);
+  };
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12">
+      <Card className="w-full max-w-md space-y-6 p-8 shadow-lg">
+        <div className="text-center">
+          <Link href="/" className="text-3xl font-bold text-emerald-600">
+            ResellHub
+          </Link>
+
+          <h1 className="mt-5 text-2xl font-bold text-gray-800">
+            Create an Account
+          </h1>
+
+          <p className="mt-2 text-sm text-gray-500">
+            to start exploring ResellHub
+          </p>
+        </div>
+
+        <Form onSubmit={handleRegister} className="flex flex-col gap-4">
+          <TextField
+            name="name"
+            type="text"
+            aria-label="Username"
+            isRequired
+            validate={(value) => {
+              if (!value) return "Username is required";
+              if (value.trim().length < 3)
+                return "Username must be at least 3 characters";
+              return null;
+            }}
+            className="w-full"
+          >
+            <Label>Username</Label>
+            <Input placeholder="Enter your username" />
+            <FieldError />
+          </TextField>
+
+          <TextField
+            name="email"
+            type="email"
+            aria-label="Email"
+            isRequired
+            validate={(value) => {
+              if (!value) return "Email is required";
+              if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+                return "Enter a valid email address";
+              return null;
+            }}
+            className="w-full"
+          >
+            <Label>Email</Label>
+            <Input placeholder="Enter your email" />
+            <FieldError />
+          </TextField>
+
+          <TextField
+            name="password"
+            type="password"
+            aria-label="Password"
+            isRequired
+            validate={(value) => {
+              if (!value) return "Password is required";
+              if (value.length < 6)
+                return "Password must be at least 6 characters";
+              if (!/[A-Z]/.test(value))
+                return "Password must contain at least one uppercase letter";
+              if (!/[a-z]/.test(value))
+                return "Password must contain at least one lowercase letter";
+              if (!/[0-9]/.test(value))
+                return "Password must contain at least one number";
+              return null;
+            }}
+            className="w-full"
+          >
+            <Label>Password</Label>
+            <Input placeholder="Enter your password" />
+            <FieldError />
+          </TextField>
+
+          <Button type="submit" className="mt-4 w-full rounded font-semibold">
+            Register
+          </Button>
+        </Form>
+
+        <div className="flex items-center gap-3">
+          <Separator className="flex-1" />
+          <span className="text-sm text-gray-400">OR</span>
+          <Separator className="flex-1" />
+        </div>
+
+        <Button variant="outline" className="w-full rounded font-medium">
+          Continue with Google
+        </Button>
+
+        <p className="text-center text-sm text-gray-500">
+          Already have an account?{" "}
+          <Link
+            href="/auth/login"
+            className="font-semibold text-emerald-600 hover:underline"
+          >
+            Login
+          </Link>
+        </p>
+      </Card>
+    </div>
+  );
+};
+
+export default RegisterPage;

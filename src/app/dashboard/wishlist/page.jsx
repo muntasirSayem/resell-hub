@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { authClient } from "@/lib/auth-client";
-import { Button } from "@heroui/react";
+import { Button, Card, Chip } from "@heroui/react";
 import Image from "next/image";
 
 const WishlistPage = () => {
@@ -12,6 +13,13 @@ const WishlistPage = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (isPending) return;
+
+    if (!session?.user?.id) {
+      setLoading(false);
+      return;
+    }
+
     const fetchWishlist = async () => {
       try {
         const res = await fetch(
@@ -19,12 +27,9 @@ const WishlistPage = () => {
           { cache: "no-store" },
         );
 
-        if (!res.ok) {
-          throw new Error("Failed to fetch wishlist");
-        }
+        if (!res.ok) throw new Error("Failed to fetch wishlist");
 
-        const data = await res.json();
-        setWishlist(data);
+        setWishlist(await res.json());
       } catch (error) {
         console.error("Failed to fetch wishlist:", error);
       } finally {
@@ -32,14 +37,7 @@ const WishlistPage = () => {
       }
     };
 
-    if (isPending) return;
-
-    if (session?.user?.id) {
-      setLoading(true);
-      fetchWishlist();
-    } else {
-      setLoading(false);
-    }
+    fetchWishlist();
   }, [session?.user?.id, isPending]);
 
   const handleRemove = async (productId) => {
@@ -49,9 +47,7 @@ const WishlistPage = () => {
         { method: "DELETE" },
       );
 
-      if (!res.ok) {
-        throw new Error("Failed to remove wishlist item");
-      }
+      if (!res.ok) throw new Error("Failed to remove wishlist item");
 
       setWishlist((prev) =>
         prev.filter((item) => item.productId !== productId),
@@ -61,83 +57,102 @@ const WishlistPage = () => {
     }
   };
 
-  if (loading) {
+  if (isPending || loading) {
     return (
-      <p className="p-6 text-gray-600 dark:text-gray-400">
+      <p className="w-full p-6 text-gray-600 dark:text-gray-400">
         Loading Wishlist...
       </p>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="w-full space-y-6"
+    >
       <div>
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
           My Wishlist
         </h2>
-        <p className="mt-1 text-gray-600 dark:text-gray-400">
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
           Products you have saved for later.
         </p>
       </div>
 
       {wishlist.length > 0 ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {wishlist.map((item) => {
+        <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {wishlist.map((item, index) => {
             const product = item.productInfo;
 
             return (
-              <div
+              <motion.div
                 key={item._id}
-                className="overflow-hidden rounded-xl bg-white shadow-sm dark:bg-gray-900"
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: index * 0.07 }}
+                whileHover={{ y: -4 }}
+                className="w-full"
               >
-                <div className="relative h-48 w-full">
-                  <Image
-                    src={product.images?.[0] || "/placeholder.png"}
-                    alt={product.title}
-                    fill
-                    unoptimized
-                    className="object-cover"
-                  />
-                </div>
+                <Card className="w-full gap-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-950">
+                  <div className="relative h-48 w-full">
+                    <Image
+                      src={product.images?.[0] || "/placeholder.png"}
+                      alt={product.title || "Wishlist product"}
+                      fill
+                      unoptimized
+                      className="object-cover transition-transform duration-300 hover:scale-105"
+                    />
+                  </div>
 
-                <div className="space-y-3 p-5">
-                  <h3 className="font-semibold text-gray-900 dark:text-white">
-                    {product.title}
-                  </h3>
+                  <div className="flex w-full flex-col gap-3 p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Chip size="sm" variant="soft" color="default">
+                        {product.category}
+                      </Chip>
+                      <Chip size="sm" variant="soft" color="success">
+                        {product.condition}
+                      </Chip>
+                    </div>
 
-                  <p className="text-lg font-bold text-emerald-600">
-                    ৳{product.price.toLocaleString("en-BD")}
-                  </p>
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                      {product.title}
+                    </h3>
 
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
-                    {product.category} · {product.condition}
-                  </p>
+                    <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
+                      ৳{Number(product.price).toLocaleString("en-BD")}
+                    </p>
 
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
-                    Seller: {product.sellerInfo.name}
-                  </p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                      Seller: {product.sellerInfo?.name || "Unknown"}
+                    </p>
 
-                  <Button
-                    color="danger"
-                    variant="flat"
-                    className="w-full"
-                    onPress={() => handleRemove(item.productId)}
-                  >
-                    Remove from Wishlist
-                  </Button>
-                </div>
-              </div>
+                    <Button
+                      color="danger"
+                      variant="flat"
+                      className="self-center font-semibold text-red-600 transition-colors hover:bg-red-100 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/50 dark:hover:text-red-300"
+                      onPress={() => handleRemove(item.productId)}
+                    >
+                      Remove from Wishlist
+                    </Button>
+                  </div>
+                </Card>
+              </motion.div>
             );
           })}
         </div>
       ) : (
-        <div className="rounded-xl bg-white p-10 text-center shadow-sm dark:bg-gray-900">
-          <p className="text-gray-500 dark:text-gray-400">
+        <Card className="w-full items-center justify-center rounded-2xl border border-gray-200 bg-white px-5 py-14 text-center shadow-sm dark:border-gray-800 dark:bg-gray-950">
+          <p className="text-base font-semibold text-gray-700 dark:text-gray-200">
             Your wishlist is empty.
           </p>
-        </div>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Saved products will appear here.
+          </p>
+        </Card>
       )}
-    </div>
+    </motion.div>
   );
 };
 

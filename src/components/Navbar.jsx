@@ -86,7 +86,7 @@ const Navbar = () => {
   const profileMenu = (
     <div className="absolute right-0 z-50 mt-3 w-44 rounded-lg border border-gray-200 bg-white py-2 text-gray-800 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
       <Link
-        href="/profile"
+        href="/my-profile"
         onClick={() => {
           setIsProfileOpen(false);
           setIsOpen(false);
@@ -190,7 +190,7 @@ const Navbar = () => {
               {isProfileOpen && (
                 <div className="mt-2 rounded-lg border border-gray-200 bg-white py-2 text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
                   <Link
-                    href="/profile"
+                    href="/my-profile"
                     onClick={() => {
                       setIsProfileOpen(false);
                       setIsOpen(false);

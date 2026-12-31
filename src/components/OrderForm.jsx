@@ -36,7 +36,7 @@ const OrderForm = ({ product }) => {
         new FormData(e.currentTarget).entries(),
       );
 
-      const res = await fetch("http://localhost:5000/orders", {
+      const res = await fetch("https://resell-hub-server-291c.onrender.com/orders", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

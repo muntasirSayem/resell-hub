@@ -38,7 +38,7 @@ const ManageProductsPage = () => {
   const handleUpdateStatus = async (productId, status) => {
     try {
       const res = await fetch(
-        `http://localhost:5000/products/${productId}/status`,
+        `https://resell-hub-server-291c.onrender.com/products/${productId}/status`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -64,7 +64,7 @@ const ManageProductsPage = () => {
 
   const handleDelete = async (productId) => {
     try {
-      const res = await fetch(`http://localhost:5000/products/${productId}`, {
+      const res = await fetch(`https://resell-hub-server-291c.onrender.com/products/${productId}`, {
         method: "DELETE",
       });
 

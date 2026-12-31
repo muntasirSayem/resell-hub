@@ -26,7 +26,7 @@ const ProfilePage = () => {
     try {
       setLoading(true);
 
-      const res = await fetch(`http://localhost:5000/users/${user.id}`, {
+      const res = await fetch(`https://resell-hub-server-291c.onrender.com/users/${user.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(profileData),

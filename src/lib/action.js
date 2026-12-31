@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5000";
+const API_URL = "https://resell-hub-server-291c.onrender.com";
 
 // Get all users
 export const getUsers = async () => {

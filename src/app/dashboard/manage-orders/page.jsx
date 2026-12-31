@@ -50,7 +50,7 @@ const ManageOrdersPage = () => {
 
   const handleUpdateStatus = async (orderId, orderStatus) => {
     try {
-      const res = await fetch(`http://localhost:5000/orders/${orderId}`, {
+      const res = await fetch(`https://resell-hub-server-291c.onrender.com/orders/${orderId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ orderStatus }),

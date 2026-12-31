@@ -36,7 +36,7 @@ const AddProductPage = () => {
     try {
       setLoading(true);
 
-      const res = await fetch("http://localhost:5000/products", {
+      const res = await fetch("https://resell-hub-server-291c.onrender.com/products", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -37,7 +37,7 @@ const AllProductsPage = () => {
 
       try {
         const res = await fetch(
-          `http://localhost:5000/wishlist?userId=${session.user.id}`,
+          `https://resell-hub-server-291c.onrender.com/wishlist?userId=${session.user.id}`,
         );
 
         if (!res.ok) throw new Error("Failed to fetch wishlist");

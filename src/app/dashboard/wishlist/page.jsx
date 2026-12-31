@@ -23,7 +23,7 @@ const WishlistPage = () => {
     const fetchWishlist = async () => {
       try {
         const res = await fetch(
-          `http://localhost:5000/wishlist?userId=${session.user.id}`,
+          `https://resell-hub-server-291c.onrender.com/wishlist?userId=${session.user.id}`,
           { cache: "no-store" },
         );
 
@@ -43,7 +43,7 @@ const WishlistPage = () => {
   const handleRemove = async (productId) => {
     try {
       const res = await fetch(
-        `http://localhost:5000/wishlist/${productId}?userId=${session.user.id}`,
+        `https://resell-hub-server-291c.onrender.com/wishlist/${productId}?userId=${session.user.id}`,
         { method: "DELETE" },
       );
 

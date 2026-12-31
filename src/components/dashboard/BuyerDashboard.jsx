@@ -27,7 +27,7 @@ const BuyerDashboard = () => {
         const [ordersData, productsData, wishlistRes] = await Promise.all([
           getOrders(),
           getProducts(),
-          fetch(`http://localhost:5000/wishlist?userId=${session.user.id}`, {
+          fetch(`https://resell-hub-server-291c.onrender.com/wishlist?userId=${session.user.id}`, {
             cache: "no-store",
           }),
         ]);

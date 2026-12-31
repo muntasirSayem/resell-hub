@@ -31,8 +31,8 @@ const ProductCard = ({ product, isWishlisted, onWishlistChange }) => {
     try {
       const res = await fetch(
         isWishlisted
-          ? `http://localhost:5000/wishlist/${product._id}?userId=${user.id}`
-          : "http://localhost:5000/wishlist",
+          ? `https://resell-hub-server-291c.onrender.com/wishlist/${product._id}?userId=${user.id}`
+          : "https://resell-hub-server-291c.onrender.com/wishlist",
         {
           method: isWishlisted ? "DELETE" : "POST",
           headers: {

@@ -37,7 +37,7 @@ const ManageUsersPage = () => {
 
   const handleRoleChange = async (userId, role) => {
     try {
-      const res = await fetch(`http://localhost:5000/users/${userId}/role`, {
+      const res = await fetch(`https://resell-hub-server-291c.onrender.com/users/${userId}/role`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ role }),
@@ -59,7 +59,7 @@ const ManageUsersPage = () => {
 
   const handleStatusChange = async (userId, status) => {
     try {
-      const res = await fetch(`http://localhost:5000/users/${userId}/status`, {
+      const res = await fetch(`https://resell-hub-server-291c.onrender.com/users/${userId}/status`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),

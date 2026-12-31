@@ -36,24 +36,15 @@ const OrderForm = ({ product }) => {
         new FormData(e.currentTarget).entries(),
       );
 
-      const orderData = {
-        buyerInfo: {
-          userId: user.id,
-          name: user.name,
-          email: user.email,
-        },
-        sellerInfo: product.sellerInfo,
-        productId: formData.productId,
-        paymentStatus: "pending",
-        orderStatus: "pending",
-      };
-
       const res = await fetch("http://localhost:5000/orders", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(orderData),
+        body: JSON.stringify({
+          buyerId: user.id,
+          productId: formData.productId,
+        }),
       });
 
       const result = await res.json();

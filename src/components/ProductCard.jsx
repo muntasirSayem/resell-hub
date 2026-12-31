@@ -75,13 +75,16 @@ const ProductCard = ({ product, isWishlisted, onWishlistChange }) => {
     >
       <Card className="h-full overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-lg dark:border-gray-800 dark:bg-gray-950">
         <div className="relative h-52 w-full overflow-hidden bg-gray-100 dark:bg-gray-900">
-          <Image
-            src={product.images?.[0] || "/placeholder.png"}
-            alt={product.title}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="object-cover transition-transform duration-500 hover:scale-105"
-          />
+          {product.images?.[0]?.trim() && (
+            <Image
+              src={product.images[0].trim()}
+              alt={product.title || "Product image"}
+              fill
+              loading="eager"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              className="object-cover transition-transform duration-500 hover:scale-105"
+            />
+          )}
 
           <span className="absolute left-3 top-3 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold capitalize text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300">
             {product.condition}

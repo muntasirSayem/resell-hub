@@ -1,14 +1,42 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button, Card, Chip } from "@heroui/react";
 import { motion } from "framer-motion";
+import { getProducts, getUsers } from "@/lib/action";
 
 const HeroSection = () => {
+  const [stats, setStats] = useState({
+    products: 0,
+    sellers: 0,
+    buyers: 0,
+  });
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const [products, users] = await Promise.all([
+          getProducts(),
+          getUsers(),
+        ]);
+
+        setStats({
+          products: products.length,
+          sellers: users.filter((user) => user.role === "seller").length,
+          buyers: users.filter((user) => user.role === "buyer").length,
+        });
+      } catch (error) {
+        console.error("Failed to fetch hero statistics:", error);
+      }
+    };
+
+    fetchStats();
+  }, []);
+
   return (
     <section className="overflow-hidden bg-[#F4F8F5] dark:bg-[#111C18]">
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 py-20 md:grid-cols-2 md:py-28">
-        {/* Hero Content */}
         <motion.div
           initial={{ opacity: 0, x: -40 }}
           animate={{ opacity: 1, x: 0 }}
@@ -34,7 +62,7 @@ const HeroSection = () => {
           </p>
 
           <div className="mt-9 flex flex-wrap gap-4">
-            <Link href="/products">
+            <Link href="/all-products">
               <Button
                 color="success"
                 size="lg"
@@ -73,9 +101,26 @@ const HeroSection = () => {
               Join a community that shops smarter.
             </p>
           </div>
+
+          {/* Dynamic Marketplace Statistics */}
+          <div className="mt-10 grid grid-cols-3 gap-4 border-t border-gray-200 pt-7 dark:border-gray-700">
+            {[
+              { label: "Products", value: stats.products },
+              { label: "Sellers", value: stats.sellers },
+              { label: "Buyers", value: stats.buyers },
+            ].map((stat) => (
+              <div key={stat.label}>
+                <p className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400 sm:text-3xl">
+                  {stat.value.toLocaleString("en-BD")}+
+                </p>
+                <p className="mt-1 text-sm font-medium text-gray-500 dark:text-gray-400">
+                  {stat.label}
+                </p>
+              </div>
+            ))}
+          </div>
         </motion.div>
 
-        {/* Decorative Hero Design - No Image */}
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}

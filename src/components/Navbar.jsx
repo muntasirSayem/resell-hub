@@ -96,9 +96,7 @@ const Navbar = () => {
         Profile
       </Link>
 
-      <div className="px-3 py-2">
-        <ThemeToggle />
-      </div>
+      <div className="px-3 py-2"></div>
 
       <Button
         variant="light"
@@ -113,9 +111,9 @@ const Navbar = () => {
 
   const userAvatar = (
     <Avatar className="h-10 w-10 rounded-full">
-      {user?.image && (
+      {user?.photo && (
         <Avatar.Image
-          src={user.image}
+          src={user.photo}
           alt={user.name || "User"}
           className="rounded-full"
         />
@@ -136,10 +134,9 @@ const Navbar = () => {
         >
           ResellHub
         </Link>
-
         <ul className="hidden items-center gap-8 md:flex">{navLinks}</ul>
-
         <div className="hidden items-center gap-3 md:flex">
+          <ThemeToggle />
           {session ? (
             <div className="relative">
               <Button
@@ -157,13 +154,12 @@ const Navbar = () => {
             </div>
           ) : (
             <Link href="/auth/login">
-              <Button variant="tertiary" className="rounded">
+              <Button className="rounded bg-emerald-600 font-semibold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600">
                 Login / Register
               </Button>
             </Link>
           )}
         </div>
-
         <Button
           isIconOnly
           variant="light"
@@ -178,6 +174,7 @@ const Navbar = () => {
       {isOpen && (
         <div className="border-t border-gray-200 bg-white px-6 py-4 dark:border-gray-800 dark:bg-gray-950 md:hidden">
           <ul className="flex flex-col gap-5">{navLinks}</ul>
+          <ThemeToggle />
 
           {session ? (
             <div className="relative mt-5 border-t border-gray-200 pt-4 dark:border-gray-800">
@@ -203,9 +200,7 @@ const Navbar = () => {
                     Profile
                   </Link>
 
-                  <div className="px-3 py-2">
-                    <ThemeToggle />
-                  </div>
+                  <div className="px-3 py-2"></div>
 
                   <Button
                     variant="light"
@@ -220,7 +215,10 @@ const Navbar = () => {
             </div>
           ) : (
             <Link href="/auth/login">
-              <Button className="mt-5 w-full" onPress={() => setIsOpen(false)}>
+              <Button
+                className="mt-5 w-full rounded bg-emerald-600 font-semibold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600"
+                onPress={() => setIsOpen(false)}
+              >
                 Login / Register
               </Button>
             </Link>

@@ -26,22 +26,26 @@ const LoginPage = () => {
       password: LoginData.password,
       callbackURL: "/",
     });
+
     console.log(data, error);
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12">
-      <Card className="w-full max-w-md space-y-6 p-8 shadow-lg">
+    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12 dark:bg-[#111C18]">
+      <Card className="w-full max-w-md space-y-6 border border-gray-200 bg-white p-8 shadow-lg dark:border-gray-800 dark:bg-gray-950">
         <div className="text-center">
-          <Link href="/" className="text-3xl font-bold text-emerald-600">
+          <Link
+            href="/"
+            className="text-3xl font-bold text-emerald-600 dark:text-emerald-400"
+          >
             ResellHub
           </Link>
 
-          <h1 className="mt-5 text-2xl font-bold text-gray-800">
+          <h1 className="mt-5 text-2xl font-bold text-gray-800 dark:text-white">
             Please Login
           </h1>
 
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
             to continue exploring ResellHub
           </p>
         </div>
@@ -60,8 +64,11 @@ const LoginPage = () => {
             }}
             className="w-full"
           >
-            <Label>Email</Label>
-            <Input placeholder="Enter your email" />
+            <Label className="text-gray-700 dark:text-gray-300">Email</Label>
+            <Input
+              placeholder="Enter your email"
+              className="bg-white text-gray-900 dark:bg-gray-900 dark:text-white"
+            />
             <FieldError />
           </TextField>
 
@@ -84,31 +91,40 @@ const LoginPage = () => {
             }}
             className="w-full"
           >
-            <Label>Password</Label>
-            <Input placeholder="Enter your password" />
+            <Label className="text-gray-700 dark:text-gray-300">Password</Label>
+            <Input
+              placeholder="Enter your password"
+              className="bg-white text-gray-900 dark:bg-gray-900 dark:text-white"
+            />
             <FieldError />
           </TextField>
 
-          <Button type="submit" className="mt-4 w-full rounded font-semibold">
+          <Button
+            type="submit"
+            className="mt-4 w-full rounded bg-emerald-600 font-semibold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600"
+          >
             Login
           </Button>
         </Form>
 
         <div className="flex items-center gap-3">
-          <Separator className="flex-1" />
-          <span className="text-sm text-gray-400">OR</span>
-          <Separator className="flex-1" />
+          <Separator className="flex-1 bg-gray-200 dark:bg-gray-700" />
+          <span className="text-sm text-gray-400 dark:text-gray-500">OR</span>
+          <Separator className="flex-1 bg-gray-200 dark:bg-gray-700" />
         </div>
 
-        <Button variant="outline" className="rounded w-full font-medium">
+        <Button
+          variant="outline"
+          className="w-full rounded border-gray-300 font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-900"
+        >
           Continue with Google
         </Button>
 
-        <p className="text-center text-sm text-gray-500">
+        <p className="text-center text-sm text-gray-500 dark:text-gray-400">
           Don't have an account?{" "}
           <Link
             href="/auth/register"
-            className="font-semibold text-emerald-600 hover:underline"
+            className="font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
           >
             Register
           </Link>

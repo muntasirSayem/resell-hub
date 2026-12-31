@@ -2,6 +2,7 @@
 
 import { useTheme } from "next-themes";
 import { Button } from "@heroui/react";
+import { Sun, Moon } from "@gravity-ui/icons";
 import { useEffect, useState } from "react";
 
 const ThemeToggle = () => {
@@ -19,7 +20,15 @@ const ThemeToggle = () => {
       variant="bordered"
       onPress={() => setTheme(theme === "dark" ? "light" : "dark")}
     >
-      {theme === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode"}
+      {theme === "dark" ? (
+        <>
+          <Sun />
+        </>
+      ) : (
+        <>
+          <Moon />
+        </>
+      )}
     </Button>
   );
 };

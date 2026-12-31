@@ -1,127 +1,115 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { Button, Card, Form, TextField, Input, Label } from "@heroui/react";
 import { authClient } from "@/lib/auth-client";
-import { Button, Input } from "@heroui/react";
 import toast from "react-hot-toast";
 
 const ProfilePage = () => {
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
+  const [loading, setLoading] = useState(false);
 
   const user = session?.user;
 
-  const [name, setName] = useState("");
-  const [photo, setPhoto] = useState("");
-  const [phone, setPhone] = useState("");
-  const [location, setLocation] = useState("");
-  const [loading, setLoading] = useState(false);
+  const handleUpdateProfile = async (e) => {
+    e.preventDefault();
 
-  // Load user information after the session becomes available
-  useEffect(() => {
-    if (user) {
-      setName(user.name || "");
-      setPhoto(user.photo || "");
-      setPhone(user.phone || "");
-      setLocation(user.location || "");
-    }
-  }, [user]);
+    const formData = Object.fromEntries(
+      new FormData(e.currentTarget).entries(),
+    );
 
-  const handleUpdateProfile = async () => {
     try {
       setLoading(true);
 
-      const { error } = await authClient.updateUser({
-        name,
-        photo,
-        phone,
-        location,
-      });
+      const { error } = await authClient.updateUser(formData);
 
-      if (error) {
-        toast.error(error.message);
-        return;
-      }
+      if (error) throw new Error(error.message);
 
       toast.success("Profile updated successfully.");
     } catch (error) {
-      toast.error("Failed to update profile.");
+      toast.error(error.message || "Failed to update profile.");
     } finally {
       setLoading(false);
     }
   };
 
+  if (isPending) {
+    return <p className="w-full p-6">Loading Profile...</p>;
+  }
+
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="w-full space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
           Profile Settings
         </h2>
-        <p className="mt-1 text-gray-600 dark:text-gray-400">
-          Manage your personal information.
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          Manage your personal information and account details.
         </p>
       </div>
 
-      <div className="space-y-5 rounded-xl bg-white p-6 shadow-sm dark:bg-gray-900">
-        <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-            Full Name
-          </label>
-          <Input
-            value={name}
-            onChange={setName}
-            placeholder="Enter your name"
-          />
-        </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-            Email Address
-          </label>
-          <Input value={user?.email || ""} readOnly />
-        </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-            Profile Photo URL
-          </label>
-          <Input
-            value={photo}
-            onChange={setPhoto}
-            placeholder="Enter photo URL"
-          />
-        </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-            Phone Number
-          </label>
-          <Input
-            value={phone}
-            onChange={setPhone}
-            placeholder="Enter phone number"
-          />
-        </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-            Location
-          </label>
-          <Input
-            value={location}
-            onChange={setLocation}
-            placeholder="Enter your location"
-          />
-        </div>
-
-        <Button
-          color="success"
-          className="w-full text-white"
-          onPress={handleUpdateProfile}
-          isDisabled={loading || !user}
+      <Card className="w-full rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-950 sm:p-6 lg:p-8">
+        <Form
+          key={user?.id}
+          onSubmit={handleUpdateProfile}
+          className="w-full space-y-5"
         >
-          {loading ? "Updating..." : "Update Profile"}
-        </Button>
-      </div>
+          <TextField
+            name="name"
+            isRequired
+            defaultValue={user?.name || ""}
+            className="w-full"
+          >
+            <Label>Full Name</Label>
+            <Input className="w-full" placeholder="Enter your name" />
+          </TextField>
+
+          <TextField
+            name="email"
+            defaultValue={user?.email || ""}
+            className="w-full"
+          >
+            <Label>Email Address</Label>
+            <Input className="w-full" readOnly />
+          </TextField>
+
+          <TextField
+            name="photo"
+            defaultValue={user?.photo || ""}
+            className="w-full"
+          >
+            <Label>Profile Photo URL</Label>
+            <Input className="w-full" placeholder="Enter photo URL" />
+          </TextField>
+
+          <TextField
+            name="phone"
+            defaultValue={user?.phone || ""}
+            className="w-full"
+          >
+            <Label>Phone Number</Label>
+            <Input className="w-full" placeholder="Enter phone number" />
+          </TextField>
+
+          <TextField
+            name="location"
+            defaultValue={user?.location || ""}
+            className="w-full"
+          >
+            <Label>Location</Label>
+            <Input className="w-full" placeholder="Enter your location" />
+          </TextField>
+
+          <Button
+            type="submit"
+            color="success"
+            className="font-semibold text-white"
+            isDisabled={loading || !user}
+          >
+            {loading ? "Updating..." : "Update Profile"}
+          </Button>
+        </Form>
+      </Card>
     </div>
   );
 };

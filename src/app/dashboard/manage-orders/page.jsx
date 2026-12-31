@@ -1,19 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Card, Button, Chip } from "@heroui/react";
 import { authClient } from "@/lib/auth-client";
 import { getOrders, getProducts } from "@/lib/action";
-import { Button } from "@heroui/react";
 import toast from "react-hot-toast";
 
 const ManageOrdersPage = () => {
   const { data: session, isPending } = authClient.useSession();
-
   const [orders, setOrders] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (isPending) return;
+
+    if (
+      !session?.user?.id ||
+      !["admin", "seller"].includes(session.user.role)
+    ) {
+      setLoading(false);
+      return;
+    }
+
     const fetchOrders = async () => {
       try {
         const [ordersData, productsData] = await Promise.all([
@@ -21,49 +30,33 @@ const ManageOrdersPage = () => {
           getProducts(),
         ]);
 
-        const role = session.user.role;
-        const userId = session.user.id;
-
-        const filteredOrders =
-          role === "admin"
+        setOrders(
+          session.user.role === "admin"
             ? ordersData
-            : ordersData.filter((order) => order.sellerInfo?.userId === userId);
-
-        setOrders(filteredOrders);
+            : ordersData.filter(
+                (order) => order.sellerInfo?.userId === session.user.id,
+              ),
+        );
         setProducts(productsData);
-      } catch (error) {
+      } catch {
         toast.error("Failed to fetch orders.");
       } finally {
         setLoading(false);
       }
     };
 
-    if (isPending) return;
-
-    if (session?.user?.id && ["admin", "seller"].includes(session.user.role)) {
-      setLoading(true);
-      fetchOrders();
-    } else {
-      setLoading(false);
-    }
+    fetchOrders();
   }, [session?.user?.id, session?.user?.role, isPending]);
-
-  const getProduct = (productId) =>
-    products.find((product) => product._id === productId);
 
   const handleUpdateStatus = async (orderId, orderStatus) => {
     try {
       const res = await fetch(`http://localhost:5000/orders/${orderId}`, {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ orderStatus }),
       });
 
-      if (!res.ok) {
-        throw new Error("Failed to update order.");
-      }
+      if (!res.ok) throw new Error("Failed to update order.");
 
       setOrders((prev) =>
         prev.map((order) =>
@@ -79,107 +72,134 @@ const ManageOrdersPage = () => {
 
   if (isPending || loading) {
     return (
-      <p className="p-6 text-gray-600 dark:text-gray-400">Loading Orders...</p>
+      <p className="w-full p-6 text-gray-600 dark:text-gray-400">
+        Loading Orders...
+      </p>
     );
   }
 
   if (!["admin", "seller"].includes(session?.user?.role)) {
-    return <p className="p-6 text-red-500">Unauthorized Access</p>;
+    return <p className="w-full p-6 text-red-500">Unauthorized Access</p>;
   }
 
   return (
-    <div className="space-y-6">
+    <div className="w-full space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
           Manage Orders
         </h2>
-        <p className="mt-1 text-gray-600 dark:text-gray-400">
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
           View and update customer orders.
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-xl bg-white p-6 shadow-sm dark:bg-gray-900">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-gray-200 text-gray-500 dark:border-gray-700 dark:text-gray-400">
-              <th className="py-3 pr-4">Order ID</th>
-              <th className="py-3 pr-4">Buyer</th>
-              <th className="py-3 pr-4">Product</th>
-              <th className="py-3 pr-4">Order Status</th>
-              <th className="py-3 pr-4">Actions</th>
-            </tr>
-          </thead>
+      {orders.length > 0 ? (
+        <div className="grid w-full grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {orders.map((order) => {
+            const product = products.find(
+              (item) => item._id === order.productId,
+            );
 
-          <tbody className="text-gray-700 dark:text-gray-300">
-            {orders.length > 0 ? (
-              orders.map((order) => {
-                const product = getProduct(order.productId);
+            return (
+              <Card
+                key={order._id}
+                className="w-full gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-950"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                      ORDER ID
+                    </p>
+                    <p className="mt-1 break-all text-sm font-semibold text-gray-800 dark:text-gray-200">
+                      {order._id}
+                    </p>
+                  </div>
 
-                return (
-                  <tr
-                    key={order._id}
-                    className="border-b border-gray-100 dark:border-gray-800"
+                  <Chip
+                    size="sm"
+                    variant="soft"
+                    color={
+                      order.orderStatus === "delivered"
+                        ? "success"
+                        : order.orderStatus === "cancelled"
+                          ? "danger"
+                          : order.orderStatus === "shipped"
+                            ? "warning"
+                            : "default"
+                    }
+                    className="shrink-0 capitalize"
                   >
-                    <td className="py-4 pr-4">{order._id}</td>
+                    {order.orderStatus}
+                  </Chip>
+                </div>
 
-                    <td className="py-4 pr-4">
+                <div className="space-y-3 rounded-xl bg-gray-50 p-4 dark:bg-gray-900">
+                  <div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Buyer
+                    </p>
+                    <p className="mt-1 font-semibold text-gray-900 dark:text-white">
                       {order.buyerInfo?.name || "Unknown"}
-                    </td>
+                    </p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                      {order.buyerInfo?.email}
+                    </p>
+                  </div>
 
-                    <td className="py-4 pr-4">
+                  <div className="border-t border-gray-200 pt-3 dark:border-gray-700">
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Product
+                    </p>
+                    <p className="mt-1 font-semibold text-gray-900 dark:text-white">
                       {product?.title || "Product not found"}
-                    </td>
+                    </p>
+                    {product && (
+                      <p className="mt-1 font-semibold text-emerald-600 dark:text-emerald-400">
+                        ৳{Number(product.price).toLocaleString("en-BD")}
+                      </p>
+                    )}
+                  </div>
+                </div>
 
-                    <td className="py-4 pr-4 capitalize">
-                      {order.orderStatus}
-                    </td>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    color="success"
+                    variant="solid"
+                    onPress={() => handleUpdateStatus(order._id, "shipped")}
+                    isDisabled={["shipped", "delivered", "cancelled"].includes(
+                      order.orderStatus,
+                    )}
+                  >
+                    Ship Order
+                  </Button>
 
-                    <td className="space-x-2 py-4 pr-4">
-                      <Button
-                        size="sm"
-                        color="success"
-                        variant="flat"
-                        onPress={() => handleUpdateStatus(order._id, "shipped")}
-                        isDisabled={
-                          order.orderStatus === "shipped" ||
-                          order.orderStatus === "delivered" ||
-                          order.orderStatus === "cancelled"
-                        }
-                      >
-                        Ship
-                      </Button>
-
-                      <Button
-                        size="sm"
-                        color="danger"
-                        variant="flat"
-                        onPress={() =>
-                          handleUpdateStatus(order._id, "cancelled")
-                        }
-                        isDisabled={
-                          order.orderStatus === "delivered" ||
-                          order.orderStatus === "cancelled"
-                        }
-                      >
-                        Cancel
-                      </Button>
-                    </td>
-                  </tr>
-                );
-              })
-            ) : (
-              <tr>
-                <td
-                  colSpan="5"
-                  className="py-6 text-center text-gray-500 dark:text-gray-400"
-                >
-                  No orders found.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+                  <Button
+                    size="sm"
+                    color="danger"
+                    variant="flat"
+                    onPress={() => handleUpdateStatus(order._id, "cancelled")}
+                    isDisabled={["delivered", "cancelled"].includes(
+                      order.orderStatus,
+                    )}
+                  >
+                    Cancel Order
+                  </Button>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      ) : (
+        <Card className="w-full items-center gap-3 rounded-2xl border border-dashed border-gray-300 bg-white px-5 py-12 text-center shadow-sm dark:border-gray-700 dark:bg-gray-950">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            No Orders Found
+          </h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            There are no orders to manage right now.
+          </p>
+        </Card>
+      )}
     </div>
   );
 };

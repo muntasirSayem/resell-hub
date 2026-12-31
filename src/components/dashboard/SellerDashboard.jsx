@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { Card, Chip } from "@heroui/react";
 import { authClient } from "@/lib/auth-client";
 import { getOrders, getProducts } from "@/lib/action";
 
@@ -12,6 +14,13 @@ const SellerDashboard = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (isPending) return;
+
+    if (!session?.user?.id || session.user.role !== "seller") {
+      setLoading(false);
+      return;
+    }
+
     const fetchSellerData = async () => {
       try {
         const [ordersData, productsData] = await Promise.all([
@@ -19,18 +28,17 @@ const SellerDashboard = () => {
           getProducts(),
         ]);
 
-        const sellerId = session.user.id;
-
-        const sellerProducts = productsData.filter(
-          (product) => product.sellerInfo?.userId === sellerId,
+        setProducts(
+          productsData.filter(
+            (product) => product.sellerInfo?.userId === session.user.id,
+          ),
         );
 
-        const sellerOrders = ordersData.filter(
-          (order) => order.sellerInfo?.userId === sellerId,
+        setOrders(
+          ordersData.filter(
+            (order) => order.sellerInfo?.userId === session.user.id,
+          ),
         );
-
-        setProducts(sellerProducts);
-        setOrders(sellerOrders);
       } catch (error) {
         console.error("Failed to fetch seller dashboard data:", error);
       } finally {
@@ -38,14 +46,7 @@ const SellerDashboard = () => {
       }
     };
 
-    if (isPending) return;
-
-    if (session?.user?.id && session.user.role === "seller") {
-      setLoading(true);
-      fetchSellerData();
-    } else {
-      setLoading(false);
-    }
+    fetchSellerData();
   }, [session?.user?.id, session?.user?.role, isPending]);
 
   const totalSales = orders.filter(
@@ -55,7 +56,9 @@ const SellerDashboard = () => {
   const totalRevenue = orders.reduce((total, order) => {
     if (order.paymentStatus !== "success") return total;
 
-    const product = products.find((item) => item._id === order.productId);
+    const product = products.find(
+      (item) => String(item._id) === String(order.productId),
+    );
 
     return total + Number(product?.price || 0);
   }, 0);
@@ -64,134 +67,140 @@ const SellerDashboard = () => {
     (order) => order.orderStatus === "pending",
   ).length;
 
-  const getProduct = (productId) =>
-    products.find((product) => product._id === productId);
+  const stats = [
+    { label: "Total Products", value: products.length },
+    { label: "Total Sales", value: totalSales },
+    {
+      label: "Total Revenue",
+      value: `৳${totalRevenue.toLocaleString("en-BD")}`,
+    },
+    { label: "Pending Orders", value: pendingOrders },
+  ];
 
   if (isPending || loading) {
     return (
-      <p className="p-6 text-gray-600 dark:text-gray-400">
+      <p className="w-full p-6 text-gray-600 dark:text-gray-400">
         Loading Dashboard...
       </p>
     );
   }
 
   if (session?.user?.role !== "seller") {
-    return <p className="p-6 text-red-500">Unauthorized Access</p>;
+    return <p className="w-full p-6 text-red-500">Unauthorized Access</p>;
   }
 
   return (
-    <div className="space-y-8">
-      {/* Welcome Section */}
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="w-full space-y-8"
+    >
       <div>
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
           Welcome Back, {session.user.name || "Seller"}!
         </h2>
-        <p className="mt-1 text-gray-600 dark:text-gray-400">
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
           Here's an overview of your selling activity.
         </p>
       </div>
 
-      {/* Statistics Cards */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl bg-white p-6 shadow-sm dark:bg-gray-900">
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Total Products
-          </p>
-          <h3 className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
-            {products.length}
-          </h3>
-        </div>
-
-        <div className="rounded-xl bg-white p-6 shadow-sm dark:bg-gray-900">
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Total Sales
-          </p>
-          <h3 className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
-            {totalSales}
-          </h3>
-        </div>
-
-        <div className="rounded-xl bg-white p-6 shadow-sm dark:bg-gray-900">
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Total Revenue
-          </p>
-          <h3 className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
-            ৳{totalRevenue.toLocaleString("en-BD")}
-          </h3>
-        </div>
-
-        <div className="rounded-xl bg-white p-6 shadow-sm dark:bg-gray-900">
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Pending Orders
-          </p>
-          <h3 className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
-            {pendingOrders}
-          </h3>
-        </div>
+      <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((stat, index) => (
+          <motion.div
+            key={stat.label}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: index * 0.1 }}
+            whileHover={{ y: -5 }}
+            className="w-full"
+          >
+            <Card className="w-full rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-950 sm:p-6">
+              <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                {stat.label}
+              </p>
+              <h3 className="mt-3 text-2xl font-bold text-gray-900 dark:text-white sm:text-3xl">
+                {stat.value}
+              </h3>
+            </Card>
+          </motion.div>
+        ))}
       </div>
 
-      {/* Recent Orders */}
-      <div className="rounded-xl bg-white p-6 shadow-sm dark:bg-gray-900">
-        <h3 className="mb-5 text-lg font-semibold text-gray-900 dark:text-white">
-          Recent Orders
-        </h3>
+      <Card className="w-full gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-950 sm:p-6">
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            Recent Orders
+          </h3>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Keep track of your latest customer orders.
+          </p>
+        </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-gray-200 text-gray-500 dark:border-gray-700 dark:text-gray-400">
-                <th className="py-3 pr-4">Product</th>
-                <th className="py-3 pr-4">Buyer</th>
-                <th className="py-3 pr-4">Price</th>
-                <th className="py-3 pr-4">Status</th>
-              </tr>
-            </thead>
+        {orders.length > 0 ? (
+          <div className="grid w-full grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {orders.map((order, index) => {
+              const product = products.find(
+                (item) => String(item._id) === String(order.productId),
+              );
 
-            <tbody className="text-gray-700 dark:text-gray-300">
-              {orders.length > 0 ? (
-                orders.map((order) => {
-                  const product = getProduct(order.productId);
+              return (
+                <motion.div
+                  key={order._id}
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: index * 0.08 }}
+                  whileHover={{ y: -3 }}
+                  className="flex w-full flex-col gap-3 rounded-xl border border-gray-100 p-4 dark:border-gray-800"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <h4 className="min-w-0 font-semibold text-gray-900 dark:text-white">
+                      {product?.title || "Product not found"}
+                    </h4>
 
-                  return (
-                    <tr
-                      key={order._id}
-                      className="border-b border-gray-100 dark:border-gray-800"
+                    <Chip
+                      size="sm"
+                      variant="soft"
+                      color={
+                        order.orderStatus === "delivered"
+                          ? "success"
+                          : order.orderStatus === "cancelled"
+                            ? "danger"
+                            : order.orderStatus === "shipped"
+                              ? "warning"
+                              : "default"
+                      }
+                      className="shrink-0 capitalize"
                     >
-                      <td className="py-4 pr-4">
-                        {product?.title || "Product not found"}
-                      </td>
+                      {order.orderStatus}
+                    </Chip>
+                  </div>
 
-                      <td className="py-4 pr-4">
-                        {order.buyerInfo?.name || "Unknown"}
-                      </td>
+                  <div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Buyer
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-gray-800 dark:text-gray-200">
+                      {order.buyerInfo?.name || "Unknown"}
+                    </p>
+                  </div>
 
-                      <td className="py-4 pr-4">
-                        {product
-                          ? `৳${Number(product.price).toLocaleString("en-BD")}`
-                          : "N/A"}
-                      </td>
-
-                      <td className="py-4 pr-4 capitalize">
-                        {order.orderStatus}
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td
-                    colSpan="4"
-                    className="py-6 text-center text-gray-500 dark:text-gray-400"
-                  >
-                    No orders found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+                  <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                    {product
+                      ? `৳${Number(product.price).toLocaleString("en-BD")}`
+                      : "N/A"}
+                  </p>
+                </motion.div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+            No orders found.
+          </p>
+        )}
+      </Card>
+    </motion.div>
   );
 };
 

@@ -41,10 +41,10 @@ const Navbar = () => {
 
       <li>
         <Link
-          href="/products"
+          href="/all-products"
           onClick={() => setIsOpen(false)}
           className={`transition-colors hover:text-emerald-600 dark:hover:text-emerald-400 ${
-            pathname === "/products" || pathname.startsWith("/products/")
+            pathname === "/all-products" || pathname.startsWith("/all-products/")
               ? "font-semibold text-emerald-600 dark:text-emerald-400"
               : "text-gray-700 dark:text-gray-300"
           }`}

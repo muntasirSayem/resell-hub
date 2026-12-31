@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { authClient } from "@/lib/auth-client";
 import { getUsers } from "@/lib/action";
-import { Select, ListBox, Label } from "@heroui/react";
+import { Button, Card, Label, ListBox, Select } from "@heroui/react";
 import toast from "react-hot-toast";
 
 const ManageUsersPage = () => {
@@ -38,15 +39,11 @@ const ManageUsersPage = () => {
     try {
       const res = await fetch(`http://localhost:5000/users/${userId}/role`, {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ role }),
       });
 
-      if (!res.ok) {
-        throw new Error("Failed to update user role.");
-      }
+      if (!res.ok) throw new Error("Failed to update user role.");
 
       setUsers((prev) =>
         prev.map((user) =>
@@ -64,15 +61,11 @@ const ManageUsersPage = () => {
     try {
       const res = await fetch(`http://localhost:5000/users/${userId}/status`, {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
       });
 
-      if (!res.ok) {
-        throw new Error("Failed to update user status.");
-      }
+      if (!res.ok) throw new Error("Failed to update user status.");
 
       setUsers((prev) =>
         prev.map((user) =>
@@ -97,7 +90,8 @@ const ManageUsersPage = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="w-full space-y-6">
+      {/* Page Heading */}
       <div>
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
           Manage Users
@@ -107,46 +101,57 @@ const ManageUsersPage = () => {
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-xl bg-white p-6 shadow-sm dark:bg-gray-900">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-gray-200 text-gray-500 dark:border-gray-700 dark:text-gray-400">
-              <th className="py-3 pr-4">Name</th>
-              <th className="py-3 pr-4">Email</th>
-              <th className="py-3 pr-4">Role</th>
-              <th className="py-3 pr-4">Status</th>
-              <th className="py-3 pr-4">Joined</th>
-            </tr>
-          </thead>
+      {/* Users List */}
+      {users.length > 0 ? (
+        <div className="grid w-full grid-cols-1 gap-5 xl:grid-cols-2">
+          {users.map((user, index) => {
+            const isCurrentUser = String(user._id) === String(session.user.id);
 
-          <tbody className="text-gray-700 dark:text-gray-300">
-            {users.length > 0 ? (
-              users.map((user) => {
-                const isCurrentUser =
-                  String(user._id) === String(session.user.id);
+            return (
+              <motion.div
+                key={user._id}
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: index * 0.04 }}
+              >
+                <Card className="w-full border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="break-words font-semibold text-gray-900 dark:text-white">
+                        {user.name || "Unnamed User"}
+                      </h3>
+                      <p className="mt-1 break-all text-sm text-gray-500 dark:text-gray-400">
+                        {user.email}
+                      </p>
+                    </div>
 
-                return (
-                  <tr
-                    key={user._id}
-                    className="border-b border-gray-100 dark:border-gray-800"
-                  >
-                    <td className="py-4 pr-4">{user.name}</td>
-                    <td className="py-4 pr-4">{user.email}</td>
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
+                        user.status === "active"
+                          ? "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400"
+                          : "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400"
+                      }`}
+                    >
+                      {user.status || "active"}
+                    </span>
+                  </div>
 
-                    <td className="min-w-36 py-4 pr-4">
+                  <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="w-full space-y-2">
+                      <Label>Role</Label>
                       <Select
                         aria-label={`Role for ${user.name}`}
-                        className="w-36"
+                        className="w-full"
                         placeholder="Select role"
                         value={user.role || "buyer"}
-                        isDisabled={isCurrentUser}
+                        disabled={isCurrentUser}
                         onChange={(role) => {
                           if (role && role !== user.role) {
                             handleRoleChange(user._id, role);
                           }
                         }}
                       >
-                        <Select.Trigger>
+                        <Select.Trigger className="w-full">
                           <Select.Value />
                           <Select.Indicator />
                         </Select.Trigger>
@@ -154,33 +159,34 @@ const ManageUsersPage = () => {
                         <Select.Popover>
                           <ListBox>
                             <ListBox.Item id="buyer" textValue="Buyer">
-                              <Label>Buyer</Label>
+                              Buyer
                             </ListBox.Item>
                             <ListBox.Item id="seller" textValue="Seller">
-                              <Label>Seller</Label>
+                              Seller
                             </ListBox.Item>
                             <ListBox.Item id="admin" textValue="Admin">
-                              <Label>Admin</Label>
+                              Admin
                             </ListBox.Item>
                           </ListBox>
                         </Select.Popover>
                       </Select>
-                    </td>
+                    </div>
 
-                    <td className="min-w-36 py-4 pr-4">
+                    <div className="w-full space-y-2">
+                      <Label>Account Status</Label>
                       <Select
                         aria-label={`Status for ${user.name}`}
-                        className="w-36"
+                        className="w-full"
                         placeholder="Select status"
                         value={user.status || "active"}
-                        isDisabled={isCurrentUser}
+                        disabled={isCurrentUser}
                         onChange={(status) => {
                           if (status && status !== user.status) {
                             handleStatusChange(user._id, status);
                           }
                         }}
                       >
-                        <Select.Trigger>
+                        <Select.Trigger className="w-full">
                           <Select.Value />
                           <Select.Indicator />
                         </Select.Trigger>
@@ -188,37 +194,43 @@ const ManageUsersPage = () => {
                         <Select.Popover>
                           <ListBox>
                             <ListBox.Item id="active" textValue="Active">
-                              <Label>Active</Label>
+                              Active
                             </ListBox.Item>
                             <ListBox.Item id="blocked" textValue="Blocked">
-                              <Label>Blocked</Label>
+                              Blocked
                             </ListBox.Item>
                           </ListBox>
                         </Select.Popover>
                       </Select>
-                    </td>
+                    </div>
+                  </div>
 
-                    <td className="py-4 pr-4">
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                      Joined:{" "}
                       {user.createdAt
                         ? new Date(user.createdAt).toLocaleDateString()
                         : "N/A"}
-                    </td>
-                  </tr>
-                );
-              })
-            ) : (
-              <tr>
-                <td
-                  colSpan="5"
-                  className="py-6 text-center text-gray-500 dark:text-gray-400"
-                >
-                  No users found.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+                    </p>
+
+                    {isCurrentUser && (
+                      <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                        Current Account
+                      </span>
+                    )}
+                  </div>
+                </Card>
+              </motion.div>
+            );
+          })}
+        </div>
+      ) : (
+        <Card className="w-full border border-gray-200 bg-white px-5 py-12 text-center dark:border-gray-800 dark:bg-gray-900">
+          <p className="font-medium text-gray-700 dark:text-gray-300">
+            No users found.
+          </p>
+        </Card>
+      )}
     </div>
   );
 };

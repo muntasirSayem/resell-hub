@@ -14,20 +14,33 @@ const ProfilePage = () => {
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
 
-    const formData = Object.fromEntries(
+    const { email, ...profileData } = Object.fromEntries(
       new FormData(e.currentTarget).entries(),
     );
+
+    if (!user?.id) {
+      toast.error("Please login first.");
+      return;
+    }
 
     try {
       setLoading(true);
 
-      const { error } = await authClient.updateUser(formData);
+      const res = await fetch(`http://localhost:5000/users/${user.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(profileData),
+      });
 
-      if (error) throw new Error(error.message);
+      const result = await res.json();
+      await authClient.updateUser(profileData);
+      if (!res.ok) {
+        throw new Error(result.message || "Failed to update profile.");
+      }
 
       toast.success("Profile updated successfully.");
     } catch (error) {
-      toast.error(error.message || "Failed to update profile.");
+      toast.error(error.message || "Something went wrong.");
     } finally {
       setLoading(false);
     }
@@ -35,6 +48,10 @@ const ProfilePage = () => {
 
   if (isPending) {
     return <p className="w-full p-6">Loading Profile...</p>;
+  }
+
+  if (!user) {
+    return <p className="w-full p-6">Please login first.</p>;
   }
 
   return (
@@ -50,14 +67,14 @@ const ProfilePage = () => {
 
       <Card className="w-full rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-950 sm:p-6 lg:p-8">
         <Form
-          key={user?.id}
+          key={user.id}
           onSubmit={handleUpdateProfile}
           className="w-full space-y-5"
         >
           <TextField
             name="name"
             isRequired
-            defaultValue={user?.name || ""}
+            defaultValue={user.name || ""}
             className="w-full"
           >
             <Label>Full Name</Label>
@@ -66,7 +83,7 @@ const ProfilePage = () => {
 
           <TextField
             name="email"
-            defaultValue={user?.email || ""}
+            defaultValue={user.email || ""}
             className="w-full"
           >
             <Label>Email Address</Label>
@@ -75,7 +92,7 @@ const ProfilePage = () => {
 
           <TextField
             name="photo"
-            defaultValue={user?.photo || ""}
+            defaultValue={user.photo || ""}
             className="w-full"
           >
             <Label>Profile Photo URL</Label>
@@ -84,7 +101,7 @@ const ProfilePage = () => {
 
           <TextField
             name="phone"
-            defaultValue={user?.phone || ""}
+            defaultValue={user.phone || ""}
             className="w-full"
           >
             <Label>Phone Number</Label>
@@ -93,7 +110,7 @@ const ProfilePage = () => {
 
           <TextField
             name="location"
-            defaultValue={user?.location || ""}
+            defaultValue={user.location || ""}
             className="w-full"
           >
             <Label>Location</Label>
@@ -104,7 +121,7 @@ const ProfilePage = () => {
             type="submit"
             color="success"
             className="font-semibold text-white"
-            isDisabled={loading || !user}
+            isDisabled={loading}
           >
             {loading ? "Updating..." : "Update Profile"}
           </Button>

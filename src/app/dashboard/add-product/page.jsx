@@ -53,7 +53,11 @@ const AddProductPage = () => {
         }),
       });
 
-      if (!res.ok) throw new Error("Failed to add product.");
+      const result = await res.json();
+
+      if (!res.ok) {
+        throw new Error(result.message || "Failed to add product.");
+      }
 
       toast.success("Product added successfully.");
       form.reset();
@@ -64,12 +68,15 @@ const AddProductPage = () => {
     }
   };
 
-  if (isPending)
+  if (isPending) {
     return (
       <p className="w-full p-6 text-gray-600 dark:text-gray-400">Loading...</p>
     );
-  if (session?.user?.role !== "seller")
+  }
+
+  if (session?.user?.role !== "seller") {
     return <p className="w-full p-6 text-red-500">Unauthorized Access</p>;
+  }
 
   return (
     <div className="w-full space-y-6">

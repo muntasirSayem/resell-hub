@@ -19,15 +19,27 @@ const LoginPage = () => {
 
     const form = e.currentTarget;
     const formData = new FormData(form);
-    const LoginData = Object.fromEntries(formData.entries());
+    const loginData = Object.fromEntries(formData.entries());
 
     const { data, error } = await authClient.signIn.email({
-      email: LoginData.email,
-      password: LoginData.password,
+      email: loginData.email,
+      password: loginData.password,
       callbackURL: "/",
     });
 
     console.log(data, error);
+  };
+
+  // Handle Google login
+  const handleGoogleLogin = async () => {
+    const { error } = await authClient.signIn.social({
+      provider: "google",
+      callbackURL: "/",
+    });
+
+    if (error) {
+      console.error("Google login failed:", error);
+    }
   };
 
   return (
@@ -115,6 +127,7 @@ const LoginPage = () => {
 
         <Button
           variant="outline"
+          onPress={handleGoogleLogin}
           className="w-full rounded border-gray-300 font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-900"
         >
           Continue with Google

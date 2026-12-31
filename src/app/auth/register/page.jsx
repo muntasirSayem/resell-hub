@@ -22,7 +22,7 @@ const RegisterPage = () => {
     const formData = new FormData(form);
     const registerData = Object.fromEntries(formData.entries());
 
-    const { data, error } = await authClient.signUp.email({
+    const { error } = await authClient.signUp.email({
       name: registerData.name,
       email: registerData.email,
       password: registerData.password,
@@ -41,6 +41,18 @@ const RegisterPage = () => {
 
     toast.success("Successfully registered.");
     window.location.href = "/";
+  };
+
+  // Handle Google registration
+  const handleGoogleRegister = async () => {
+    const { error } = await authClient.signIn.social({
+      provider: "google",
+      callbackURL: "/",
+    });
+
+    if (error) {
+      toast.error(error.message || "Google registration failed.");
+    }
   };
 
   return (
@@ -149,6 +161,7 @@ const RegisterPage = () => {
 
         <Button
           variant="outline"
+          onPress={handleGoogleRegister}
           className="w-full rounded border-gray-300 font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-900"
         >
           Continue with Google

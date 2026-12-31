@@ -9,21 +9,22 @@ const impacts = [
     title: "Reduce Waste",
     description:
       "Give pre-loved products another chance instead of letting useful items go to waste.",
-    color: "bg-emerald-100 dark:bg-emerald-900/60",
+    color:
+      "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300",
   },
   {
     icon: "🌱",
     title: "Protect the Planet",
     description:
       "Choosing second-hand products helps reduce the demand for new manufacturing.",
-    color: "bg-lime-100 dark:bg-lime-900/60",
+    color: "bg-lime-100 text-lime-700 dark:bg-lime-900/50 dark:text-lime-300",
   },
   {
     icon: "🤝",
     title: "Promote Reuse",
     description:
       "Connect buyers and sellers to keep valuable products in circulation for longer.",
-    color: "bg-teal-100 dark:bg-teal-900/60",
+    color: "bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300",
   },
 ];
 
@@ -42,7 +43,7 @@ const SustainabilityImpact = () => {
           <Chip
             color="success"
             variant="flat"
-            className="mb-4 bg-emerald-100 font-semibold text-emerald-800"
+            className="mb-4 bg-emerald-100 font-semibold text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"
           >
             Shop With Purpose
           </Chip>
@@ -68,18 +69,18 @@ const SustainabilityImpact = () => {
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: index * 0.15 }}
             >
-              <Card className="h-full rounded-2xl border border-white/10 bg-white p-8 shadow-lg transition-transform duration-300 hover:-translate-y-2 dark:border-white/10 dark:bg-white">
+              <Card className="h-full rounded-2xl border border-gray-200 bg-white p-8 shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-xl dark:border-gray-700 dark:bg-gray-900">
                 <div
-                  className={`flex h-16 w-16 items-center justify-center rounded-2xl ${impact.color} text-3xl`}
+                  className={`flex h-16 w-16 items-center justify-center rounded-2xl text-3xl ${impact.color}`}
                 >
                   {impact.icon}
                 </div>
 
-                <h3 className="mt-7 text-xl font-bold text-[#29483C]">
+                <h3 className="mt-7 text-xl font-bold text-[#29483C] dark:text-emerald-300">
                   {impact.title}
                 </h3>
 
-                <p className="mt-3 leading-7 text-gray-600">
+                <p className="mt-3 leading-7 text-gray-600 dark:text-gray-300">
                   {impact.description}
                 </p>
               </Card>

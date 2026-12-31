@@ -1,11 +1,72 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import { Card, Button } from "@heroui/react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { Heart } from "@gravity-ui/icons";
+import { authClient } from "@/lib/auth-client";
+import toast from "react-hot-toast";
 
-const ProductCard = ({ product }) => {
+const ProductCard = ({ product, isWishlisted, onWishlistChange }) => {
+  const { data: session } = authClient.useSession();
+  const [loading, setLoading] = useState(false);
+
+  const handleWishlist = async () => {
+    const user = session?.user;
+
+    if (!user) {
+      toast.error("Please login to manage wishlist.");
+      return;
+    }
+
+    if (user.role !== "buyer") {
+      toast.error("Only buyers can manage wishlist.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const res = await fetch(
+        isWishlisted
+          ? `http://localhost:5000/wishlist/${product._id}?userId=${user.id}`
+          : "http://localhost:5000/wishlist",
+        {
+          method: isWishlisted ? "DELETE" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          ...(isWishlisted
+            ? {}
+            : {
+                body: JSON.stringify({
+                  userId: user.id,
+                  productId: product._id,
+                }),
+              }),
+        },
+      );
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        throw new Error(result.message || "Failed to update wishlist.");
+      }
+
+      onWishlistChange(product._id, isWishlisted);
+
+      toast.success(
+        isWishlisted ? "Removed from wishlist!" : "Added to wishlist!",
+      );
+    } catch (error) {
+      toast.error(error.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <motion.div
       whileHover={{ y: -5 }}
@@ -25,6 +86,24 @@ const ProductCard = ({ product }) => {
           <span className="absolute left-3 top-3 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold capitalize text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300">
             {product.condition}
           </span>
+
+          <Button
+            isIconOnly
+            size="sm"
+            variant="flat"
+            onPress={handleWishlist}
+            isDisabled={loading}
+            aria-label={
+              isWishlisted ? "Remove from wishlist" : "Add to wishlist"
+            }
+            className={`absolute right-3 top-3 rounded-full shadow-sm ${
+              isWishlisted
+                ? "bg-red-100 text-red-600 dark:bg-red-950 dark:text-red-400"
+                : "bg-white/90 text-gray-600 hover:bg-red-50 hover:text-red-500 dark:bg-gray-900/90 dark:text-gray-300"
+            }`}
+          >
+            <Heart className={isWishlisted ? "fill-current" : ""} />
+          </Button>
         </div>
 
         <div className="flex flex-1 flex-col p-4">

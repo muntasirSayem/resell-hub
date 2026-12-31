@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Input, Button } from "@heroui/react";
+import { authClient } from "@/lib/auth-client";
 import { getProducts } from "@/lib/action";
 import ProductCard from "@/components/ProductCard";
 
 const AllProductsPage = () => {
+  const { data: session, isPending } = authClient.useSession();
+
   const [products, setProducts] = useState([]);
-  const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [wishlistIds, setWishlistIds] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -27,23 +28,37 @@ const AllProductsPage = () => {
     fetchProducts();
   }, []);
 
-  const categories = [
-    "All",
-    ...new Set(products.map((product) => product.category).filter(Boolean)),
-  ];
+  useEffect(() => {
+    const fetchWishlist = async () => {
+      if (isPending || !session?.user || session.user.role !== "buyer") {
+        setWishlistIds([]);
+        return;
+      }
 
-  const filteredProducts = useMemo(() => {
-    return products.filter((product) => {
-      const matchesSearch = `${product.title} ${product.category}`
-        .toLowerCase()
-        .includes(search.toLowerCase());
+      try {
+        const res = await fetch(
+          `http://localhost:5000/wishlist?userId=${session.user.id}`,
+        );
 
-      const matchesCategory =
-        selectedCategory === "All" || product.category === selectedCategory;
+        if (!res.ok) throw new Error("Failed to fetch wishlist");
 
-      return matchesSearch && matchesCategory;
-    });
-  }, [products, search, selectedCategory]);
+        const data = await res.json();
+        setWishlistIds(data.map((item) => item.productId));
+      } catch (error) {
+        console.error("Failed to fetch wishlist:", error);
+      }
+    };
+
+    fetchWishlist();
+  }, [session?.user?.id, session?.user?.role, isPending]);
+
+  const handleWishlistChange = (productId, wasWishlisted) => {
+    setWishlistIds((prev) =>
+      wasWishlisted
+        ? prev.filter((id) => id !== productId)
+        : [...prev, productId],
+    );
+  };
 
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-12 dark:bg-[#111C18] sm:px-6 lg:px-8">
@@ -69,48 +84,6 @@ const AllProductsPage = () => {
           </p>
         </motion.div>
 
-        <div className="mb-8 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-950 sm:p-6">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-                All Products
-              </h2>
-              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                {filteredProducts.length} products found
-              </p>
-            </div>
-
-            <div className="w-full sm:max-w-sm">
-              <Input
-                aria-label="Search products"
-                placeholder="Search by product name or category..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full"
-              />
-            </div>
-          </div>
-
-          <div className="mt-6 flex flex-wrap gap-2">
-            {categories.map((category) => (
-              <Button
-                key={category}
-                size="sm"
-                variant={selectedCategory === category ? "solid" : "bordered"}
-                color={selectedCategory === category ? "success" : "default"}
-                onPress={() => setSelectedCategory(category)}
-                className={
-                  selectedCategory === category
-                    ? "bg-emerald-600 font-semibold text-white dark:bg-emerald-500"
-                    : "border-gray-300 text-gray-700 dark:border-gray-700 dark:text-gray-300"
-                }
-              >
-                {category}
-              </Button>
-            ))}
-          </div>
-        </div>
-
         {loading ? (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {[...Array(8)].map((_, index) => (
@@ -120,12 +93,12 @@ const AllProductsPage = () => {
               />
             ))}
           </div>
-        ) : filteredProducts.length > 0 ? (
+        ) : products.length > 0 ? (
           <motion.div
             layout
             className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
           >
-            {filteredProducts.map((product) => (
+            {products.map((product) => (
               <motion.div
                 key={product._id}
                 layout
@@ -133,28 +106,22 @@ const AllProductsPage = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
               >
-                <ProductCard product={product} />
+                <ProductCard
+                  product={product}
+                  isWishlisted={wishlistIds.includes(product._id)}
+                  onWishlistChange={handleWishlistChange}
+                />
               </motion.div>
             ))}
           </motion.div>
         ) : (
           <div className="rounded-2xl border border-dashed border-gray-300 py-20 text-center dark:border-gray-700">
             <h3 className="mb-2 text-xl font-semibold text-gray-800 dark:text-white">
-              No Products Found
+              No Products Available
             </h3>
-            <p className="mb-5 text-gray-500 dark:text-gray-400">
-              Try another search term or select a different category.
+            <p className="text-gray-500 dark:text-gray-400">
+              There are currently no products available.
             </p>
-            <Button
-              color="success"
-              onPress={() => {
-                setSearch("");
-                setSelectedCategory("All");
-              }}
-              className="bg-emerald-600 font-semibold text-white dark:bg-emerald-500"
-            >
-              Clear Filters
-            </Button>
           </div>
         )}
       </div>
